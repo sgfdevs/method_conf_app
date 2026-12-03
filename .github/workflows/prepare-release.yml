@@ -172,7 +172,7 @@ jobs:
           generateReleaseNotesPreviousTag: ${{ steps.plan.outputs.ios_previous_tag }}
 
   android:
-    name: Queue Android build
+    name: Queue Android release build
     needs: prepare
     if: ${{ !inputs.draft && needs.prepare.outputs.android_tag != '' }}
     runs-on: ubuntu-24.04
@@ -186,7 +186,7 @@ jobs:
       - run: gh workflow run android-release.yml --repo "$GITHUB_REPOSITORY" --ref main --raw-field release_tag="$RELEASE_TAG"
 
   ios:
-    name: Queue TestFlight upload
+    name: Queue iOS release build
     needs: prepare
     if: ${{ !inputs.draft && needs.prepare.outputs.ios_tag != '' }}
     runs-on: ubuntu-24.04
