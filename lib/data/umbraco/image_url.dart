@@ -1,17 +1,18 @@
 import 'package:method_conf_app/env.dart';
 
 String imageUrl(String url, {int? width, int? height}) {
-  var parsedUrl = Uri.parse(Env.umbracoBaseUrl).replace(path: url);
-
-  if (width != null) {
-    parsedUrl = parsedUrl.replace(queryParameters: {'width': width.toString()});
+  final parsedUrl = Uri.parse(Env.umbracoBaseUrl).resolve(url);
+  if (width == null && height == null) {
+    return parsedUrl.toString();
   }
 
-  if (height != null) {
-    parsedUrl = parsedUrl.replace(
-      queryParameters: {'height': height.toString()},
-    );
-  }
-
-  return parsedUrl.toString();
+  return parsedUrl
+      .replace(
+        queryParameters: {
+          ...parsedUrl.queryParametersAll,
+          if (width != null) 'width': width.toString(),
+          if (height != null) 'height': height.toString(),
+        },
+      )
+      .toString();
 }
