@@ -1,4 +1,5 @@
-name: Google Play
+name: Android deployment
+run-name: ${{ inputs.operation == 'sync_listing' && 'Google Play listing sync' || format('Android deployment {0}', inputs.release_tag) }}
 
 on:
   workflow_dispatch:
@@ -24,9 +25,13 @@ concurrency:
 
 jobs:
   play:
+    name: ${{ inputs.operation == 'sync_listing' && 'Sync Google Play listing' || 'Deploy to Google Play internal testing' }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    environment:
+      name: google-play
+      deployment: ${{ inputs.operation == 'deploy' }}
     permissions:
       contents: read
       id-token: write
