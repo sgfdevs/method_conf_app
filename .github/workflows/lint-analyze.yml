@@ -6,10 +6,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read Flutter version
+        run: |
+          read -r flutter_version < .flutter-version
+          echo "FLUTTER_VERSION=$flutter_version" >> "$GITHUB_ENV"
       - uses: flutter-actions/setup-flutter@0e3ac53a5126c46be01612423cf26b5d59018adc # v5.0
         with:
           channel: stable
-          version: 3.47.9
+          version: ${{ env.FLUTTER_VERSION }}
           cache-sdk: true
       - run: flutter pub get --enforce-lockfile
       - run: dart format --set-exit-if-changed .
