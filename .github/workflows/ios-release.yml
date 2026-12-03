@@ -1,5 +1,5 @@
-name: TestFlight
-run-name: TestFlight ${{ inputs.release_tag || github.event.release.tag_name }}
+name: iOS release
+run-name: iOS release ${{ inputs.release_tag || github.event.release.tag_name }}
 
 on:
   release:
@@ -15,7 +15,7 @@ permissions: {}
 
 jobs:
   queue-testflight:
-    name: Queue TestFlight upload
+    name: Queue iOS release build
     if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'ios/')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
