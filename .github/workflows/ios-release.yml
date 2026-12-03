@@ -39,7 +39,6 @@ jobs:
     concurrency:
       group: testflight-${{ inputs.release_tag }}
     env:
-      FLUTTER_VERSION: '3.47.9'
       RELEASE_TAG: ${{ inputs.release_tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,7 +72,13 @@ jobs:
             echo '::error::The iOS release tag does not match pubspec.yaml.'
             exit 1
           fi
+          # Match the SDK to the release source, including tags before the pin file.
+          flutter_version=3.47.9
+          if [[ -f "$release_source/.flutter-version" ]]; then
+            read -r flutter_version < "$release_source/.flutter-version"
+          fi
           {
+            echo "FLUTTER_VERSION=$flutter_version"
             echo "RELEASE_SOURCE=$release_source"
             echo "IPA_PATH=$RUNNER_TEMP/method-conf-${version%+*}-${version##*+}.ipa"
           } >> "$GITHUB_ENV"

@@ -57,6 +57,12 @@ jobs:
             exit 1
           fi
           echo "ARTIFACT_PREFIX=method-conf-$build_name-$build_number" >> "$GITHUB_ENV"
+          # Older release tags predate the SDK pin file.
+          flutter_version=3.47.9
+          if [[ -f .flutter-version ]]; then
+            read -r flutter_version < .flutter-version
+          fi
+          echo "FLUTTER_VERSION=$flutter_version" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -66,7 +72,7 @@ jobs:
       - uses: flutter-actions/setup-flutter@0e3ac53a5126c46be01612423cf26b5d59018adc # v5.0
         with:
           channel: stable
-          version: 3.47.9
+          version: ${{ env.FLUTTER_VERSION }}
           cache-sdk: true
 
       - name: Prepare signing key and properties
