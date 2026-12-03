@@ -113,7 +113,7 @@ jobs:
             tag="$platform/v$VERSION+$BUILD_NUMBER"
             if git show-ref --verify --quiet "refs/tags/$tag" \
               || jq -e --arg tag "$tag" 'any(.[]; .tag_name == $tag)' <<< "$releases" >/dev/null; then
-              echo "::error::$tag already exists. Use a new version/build, or retry only the failed build job."
+              echo "::error::$tag already exists. Use a new version/build, or retry the failed run without preparing another release."
               exit 1
             fi
             previous=$(jq -r --arg prefix "$platform/" '
@@ -176,15 +176,18 @@ jobs:
           generateReleaseNotesPreviousTag: ${{ steps.plan.outputs.ios_previous_tag }}
 
   android:
+    name: Queue Android build
     needs: prepare
     if: ${{ !inputs.draft && needs.prepare.outputs.android_tag != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions:
       actions: write
-      contents: write
-    uses: ./.github/workflows/android-release.yml
-    with:
-      release_tag: ${{ needs.prepare.outputs.android_tag }}
-    secrets: inherit
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.prepare.outputs.android_tag }}
+    steps:
+      - run: gh workflow run android-release.yml --repo "$GITHUB_REPOSITORY" --ref main --raw-field release_tag="$RELEASE_TAG"
 
   ios:
     name: Queue TestFlight upload
