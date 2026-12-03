@@ -19,7 +19,6 @@ concurrency:
 
 jobs:
   build:
-    name: Build Android release
     if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'android/')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -173,7 +172,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/android-release.jks" android/key.properties lib/env.dart
 
   queue-play:
-    name: Queue Android deployment
+    name: Queue Google Play deployment
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 5

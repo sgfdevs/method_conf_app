@@ -14,7 +14,7 @@ on:
 permissions: {}
 
 jobs:
-  queue-build:
+  queue-testflight:
     name: Queue iOS release build
     if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'ios/')
     runs-on: ubuntu-24.04
@@ -28,15 +28,12 @@ jobs:
       # The tag selects the source, not the workflow that gets the Apple key.
       - run: gh workflow run ios-release.yml --repo "$GITHUB_REPOSITORY" --ref main --raw-field release_tag="$RELEASE_TAG"
 
-  build:
-    name: Build iOS release
+  testflight:
+    name: Build iOS release and upload to TestFlight
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: xcode-27
     timeout-minutes: 45
-    environment:
-      name: testflight
-      # Signing needs the Apple key, but only the upload counts as a deployment.
-      deployment: false
+    environment: testflight
     permissions:
       contents: write
     concurrency:
@@ -59,7 +56,7 @@ jobs:
           fi
           draft=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)
           if [[ "$draft" != false ]]; then
-            echo '::error::The iOS release must be published before building.'
+            echo '::error::The iOS release must be published before uploading to TestFlight.'
             exit 1
           fi
           release_sha=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
@@ -67,7 +64,7 @@ jobs:
             echo '::error::The iOS release tag must point to main or one of its ancestors.'
             exit 1
           fi
-          # Keep the signing options at the workflow's main commit.
+          # Keep the signing options and Fastlane lane at the workflow's main commit.
           release_source="$RUNNER_TEMP/ios-release-source"
           git worktree add --detach "$release_source" "$release_sha"
           version=$(awk '/^version:/ { print $2; exit }' "$release_source/pubspec.yaml")
@@ -213,16 +210,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$RELEASE_TAG" "$IPA_PATH" --repo "$GITHUB_REPOSITORY" --clobber
 
-  queue-testflight:
-    name: Queue iOS deployment
-    needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: ${{ inputs.release_tag }}
-    steps:
-      # Dispatch on main so the release tag selects the IPA, not the TestFlight workflow code.
-      - run: gh workflow run testflight-deploy.yml --repo "$GITHUB_REPOSITORY" --ref main --raw-field release_tag="$RELEASE_TAG"
+      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+        with:
+          ruby-version: '4.0.6'
+          bundler-cache: true
+
+      - name: Upload the IPA to TestFlight
+        working-directory: ios
+        env:
+          APP_STORE_CONNECT_API_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+          APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+          FASTLANE_OPT_OUT_USAGE: '1'
+        run: bundle exec fastlane ios deploy "ipa:$IPA_PATH"
