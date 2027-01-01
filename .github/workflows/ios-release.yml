@@ -83,7 +83,7 @@ jobs:
             echo "IPA_PATH=$RUNNER_TEMP/method-conf-${version%+*}-${version##*+}.ipa"
           } >> "$GITHUB_ENV"
 
-      - uses: flutter-actions/setup-flutter@0e3ac53a5126c46be01612423cf26b5d59018adc # v5.0
+      - uses: flutter-actions/setup-flutter@ce48b5950bc4bcf301454b20d84f1d59f69fc5a8 # v5.1
         with:
           channel: stable
           version: ${{ env.FLUTTER_VERSION }}
@@ -210,7 +210,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$RELEASE_TAG" "$IPA_PATH" --repo "$GITHUB_REPOSITORY" --clobber
 
-      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
           ruby-version: '4.0.6'
           bundler-cache: true
